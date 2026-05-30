@@ -2,6 +2,8 @@
 
 把 HTML 原型页面和 Markdown 文档打包成一个自包含 ZIP，接收方解压双击 `index.html` 即可浏览——无需服务器、无需安装、完全离线。
 
+![ProtoPack Viewer](screenshots/viewer.png)
+
 ## 特性
 
 - **离线可用** — 生成纯静态 HTML，`file://` 协议直接打开
