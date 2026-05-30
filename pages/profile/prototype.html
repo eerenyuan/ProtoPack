@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>我的</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#f8fafc;color:#1e293b}
+.header{background:#00a859;color:#fff;padding:24px 16px 32px;text-align:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.name{font-size:16px;font-weight:600}
+.role{font-size:12px;opacity:.8}
+.menu{margin-top:-16px;padding:0 12px}
+.card{background:#fff;border-radius:12px;padding:4px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.menu-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;border-bottom:1px solid #f1f5f9}
+.menu-item:last-child{border:none}
+.menu-item:hover{background:#f8fafc}
+.menu-left{display:flex;align-items:center;gap:12px;font-size:14px}
+.menu-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.arrow{color:#cbd5e1;font-size:14px}
+.section{margin-top:16px;padding:0 12px}
+.section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;padding:0 4px 8px}
+.logout{margin:24px 12px;padding:14px;background:#fff;border-radius:12px;text-align:center;color:#ef4444;font-size:14px;font-weight:600;cursor:pointer;border:1px solid #fecaca}
+.logout:hover{background:#fef2f2}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:#fff;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-around}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#94a3b8;cursor:pointer;padding:4px 12px;text-decoration:none}
+.nav-item.active{color:#00a859}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="avatar">AJ</div>
+  <div class="name">Adebayo Johnson</div>
+  <div class="role">Sales Agent · IKJ-01</div>
+</div>
+
+<div class="menu">
+  <div class="card">
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#f0faf3">👤</div>Personal Info</div>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#fef3c7">🏪</div>My Merchants</div>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#e0f2fe">📊</div>Performance</div>
+      <span class="arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Settings</div>
+  <div class="card">
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#f1f5f9">🔔</div>Notifications</div>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#f1f5f9">🔒</div>Change Password</div>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-left"><div class="menu-icon" style="background:#f1f5f9">❓</div>Help & Support</div>
+      <span class="arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<a class="logout" href="../auth/login/prototype.html">Sign Out</a>
+
+<div style="height:60px"></div>
+
+<div class="bottom-nav">
+  <a class="nav-item" href="../home/prototype.html">Home</a>
+  <a class="nav-item" href="prototype.html">Orders</a>
+  <a class="nav-item" href="prototype.html">Performance</a>
+  <a class="nav-item active" href="prototype.html">Me</a>
+</div>
+</body>
+</html>

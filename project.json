@@ -1,0 +1,8 @@
+{
+  "name": "PocketBuy SA App",
+  "groups": {
+    "主导航": ["home", "profile"],
+    "认证": ["auth/login"],
+    "进件流程": ["application/sign"]
+  }
+}

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{PROJECT_NAME}}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f1f5f9;color:#1e293b;overflow:hidden;height:100vh}
+
+.layout{display:flex;height:100vh;width:100vw}
+
+/* ===== Sidebar ===== */
+.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;overflow:hidden}
+.sidebar.collapsed{width:0!important;border-right:none}
+.sidebar-header{padding:12px 10px 12px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:6px}
+.sidebar-header .logo{font-size:13px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.icon-btn{border:none;background:none;cursor:pointer;color:#64748b;padding:4px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn:hover{background:#f1f5f9;color:#0f172a}
+.icon-btn svg{width:16px;height:16px}
+.sidebar-tree{flex:1;overflow-y:auto;padding:8px 0}
+.sidebar-tree::-webkit-scrollbar{width:4px}
+.sidebar-tree::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:2px}
+
+.tree-group{margin-bottom:4px}
+.tree-group-label{display:flex;align-items:center;gap:6px;padding:6px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;cursor:pointer;user-select:none}
+.tree-group-label:hover{color:#64748b}
+.tree-group-label svg{width:12px;height:12px;transition:transform .15s;flex-shrink:0}
+.tree-group-label.collapsed svg:first-child{transform:rotate(-90deg)}
+.tree-group-items{overflow:hidden}
+.tree-group-items.collapsed{display:none}
+
+.tree-item{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 28px;font-size:12px;color:#475569;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.tree-item:hover{background:#f1f5f9;color:#0f172a}
+.tree-item.active{background:#eff6ff;color:#2563eb;font-weight:600}
+.tree-item svg{width:14px;height:14px;flex-shrink:0;opacity:.5}
+.tree-item.active svg{opacity:1}
+.tree-item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-empty{padding:20px 16px;font-size:12px;color:#94a3b8;text-align:center;font-style:italic}
+
+/* ===== Dividers (drag only) ===== */
+.divider{width:5px;flex-shrink:0;cursor:col-resize;background:transparent;position:relative;z-index:10;transition:background .15s}
+.divider::after{content:'';position:absolute;top:0;left:-3px;right:-3px;bottom:0}
+.divider:hover{background:rgba(59,130,246,.06)}
+.divider.dragging{background:rgba(59,130,246,.12)}
+.divider.hidden-div{display:none}
+
+/* ===== Drag overlay ===== */
+.drag-overlay{display:none;position:fixed;inset:0;z-index:999;cursor:col-resize}
+.drag-overlay.active{display:block}
+
+/* ===== Proto Side ===== */
+.proto-side{flex:1;min-width:0;display:flex;flex-direction:column;background:#f1f5f9;position:relative;overflow:hidden}
+.proto-toolbar{display:flex;gap:2px;background:#fff;border-bottom:1px solid #e2e8f0;border-radius:0;padding:4px 8px;align-items:center;flex-shrink:0}
+.proto-toolbar .icon-btn{padding:4px 8px;border-radius:5px}
+.proto-toolbar .icon-btn.active{background:#0f172a;color:#fff}
+.proto-toolbar .icon-btn svg{width:14px;height:14px}
+.proto-toolbar .sep{width:1px;background:#e2e8f0;margin:2px 2px;height:14px}
+.proto-center{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.phone-frame{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);background:#fff}
+.phone-frame.mobile{width:360px;height:640px;max-height:100%}
+.phone-frame.desktop{width:100%;height:100%;border-radius:8px}
+.phone-frame iframe{width:100%;height:100%;border:none;scrollbar-width:none}
+.phone-frame iframe::-webkit-scrollbar{display:none}
+
+/* ===== Doc Panel ===== */
+.doc-wrap{flex:none;width:320px;min-width:0;overflow-y:auto;background:#fff;border-left:1px solid #e2e8f0;position:relative}
+.doc-wrap.collapsed{width:0!important;min-width:0!important;border-left:none;overflow:hidden}
+.doc-header{position:sticky;top:0;z-index:2;background:#fff;padding:10px 12px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:6px}
+.doc-header .doc-title{flex:1;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8}
+.doc-body{padding:20px 32px 32px}
+.doc-wrap h1{font-size:22px;margin-bottom:16px;color:#0f172a}
+.doc-wrap h2{font-size:18px;margin:24px 0 10px;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+.doc-wrap h3{font-size:15px;margin:18px 0 8px;color:#1e293b}
+.doc-wrap p{margin-bottom:12px;color:#475569;line-height:1.7}
+.doc-wrap ul,.doc-wrap ol{margin:0 0 12px 24px;color:#475569}
+.doc-wrap li{margin-bottom:4px;line-height:1.6}
+.doc-wrap table{border-collapse:collapse;width:100%;margin-bottom:16px;font-size:13px}
+.doc-wrap th,.doc-wrap td{border:1px solid #e2e8f0;padding:8px 12px;text-align:left;vertical-align:top}
+.doc-wrap th{background:#f8fafc;font-weight:600;color:#0f172a}
+.doc-wrap code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:12px;color:#1e293b}
+.doc-wrap pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;overflow-x:auto;margin-bottom:12px}
+.doc-wrap pre code{background:none;padding:0}
+.doc-empty{color:#94a3b8;font-style:italic;text-align:center;padding-top:60px}
+
+/* ===== Canvas Overview ===== */
+.canvas-overlay{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.95);overflow-y:auto;padding:60px 80px 40px 100px}
+.canvas-overlay.hidden{display:none}
+.canvas-close{position:fixed;top:16px;right:20px;z-index:210;width:36px;height:36px;border-radius:8px;border:1px solid #475569;background:rgba(15,23,42,.7);color:#94a3b8;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.canvas-close:hover{color:#fff;background:#1e293b}
+.canvas-group{margin-bottom:40px}
+.canvas-group h3{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#94a3b8;margin-bottom:16px}
+.canvas-grid{display:flex;flex-wrap:wrap;gap:20px}
+.canvas-card{cursor:pointer;transition:transform .15s}
+.canvas-card:hover{transform:translateY(-2px)}
+.canvas-card .thumb{width:240px;height:427px;border:1px solid #334155;border-radius:8px;overflow:hidden;background:#fff}
+.canvas-card .thumb iframe{width:360px;height:640px;transform:scale(.667);transform-origin:left top;border:none;pointer-events:none}
+.canvas-card .name{font-size:12px;font-weight:600;color:#cbd5e1;margin-top:8px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canvas-nav{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:210;display:flex;flex-direction:column;gap:8px}
+.canvas-nav button{padding:6px 14px;border-radius:20px;border:1px solid #475569;background:rgba(15,23,42,.7);color:#94a3b8;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+.canvas-nav button:hover{background:#1e293b;color:#fff}
+.canvas-nav button.active{border-color:#22c55e;background:rgba(34,197,94,.15);color:#22c55e}
+
+@media(max-width:900px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%!important;height:auto;max-height:120px;border-right:none;border-bottom:1px solid #e2e8f0}
+  .sidebar.collapsed{height:0;max-height:0}
+  .sidebar-tree{display:flex;overflow-x:auto;overflow-y:hidden;padding:4px 8px;gap:2px}
+  .tree-group{margin:0;display:flex;gap:2px}
+  .tree-group-label{display:none}
+  .tree-group-items{display:flex!important;gap:2px}
+  .tree-item{padding:6px 12px;white-space:nowrap;border-radius:6px}
+  .divider{display:none}
+  .proto-side{width:100%!important;height:50vh}
+  .phone-frame.mobile{width:320px;height:500px}
+  .phone-frame.desktop{width:100%;height:100%}
+  .doc-wrap{padding:16px}
+  .doc-wrap.collapsed{height:0;padding:0}
+  .canvas-overlay{padding:60px 20px 40px 20px}
+  .canvas-nav{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="drag-overlay" id="dragOverlay"></div>
+
+<div class="layout" id="layout">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="icon-btn" onclick="togglePanel('sidebar')" title="收起目录" id="sidebarToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <span class="logo">{{PROJECT_NAME}}</span>
+      <button class="icon-btn" onclick="showCanvas()" title="Canvas 总览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+      </button>
+    </div>
+    <div class="sidebar-tree" id="sidebarTree"></div>
+  </div>
+
+  <div class="divider" id="divLeft"></div>
+
+  <div class="proto-side" id="protoSide">
+    <div class="proto-toolbar">
+      <button class="icon-btn" id="btnMobile" onclick="setDeviceMode('mobile')" title="手机模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+      </button>
+      <button class="icon-btn" id="btnDesktop" onclick="setDeviceMode('desktop')" title="电脑模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+      </button>
+      <div class="sep"></div>
+      <button class="icon-btn" onclick="togglePanel('sidebar')" title="切换目录" id="tbSidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <button class="icon-btn" onclick="togglePanel('doc')" title="切换文档" id="tbDoc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+      </button>
+    </div>
+    <div class="proto-center">
+      <div class="phone-frame mobile" id="phoneFrame">
+        <iframe id="protoFrame" src="about:blank"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider" id="divRight"></div>
+
+  <div class="doc-wrap" id="docPanel">
+    <div class="doc-header">
+      <span class="doc-title">文档</span>
+      <button class="icon-btn" onclick="togglePanel('doc')" title="收起文档" id="docToggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="doc-body" id="docBody">
+      <div class="doc-empty">选择页面查看文档</div>
+    </div>
+  </div>
+</div>
+
+<div class="canvas-overlay hidden" id="canvasOverlay">
+  <button class="canvas-close" onclick="hideCanvas()">&times;</button>
+  <nav class="canvas-nav" id="canvasNav"></nav>
+  <div id="canvasContent"></div>
+</div>
+
+<script>
+var PAGES = {{PAGES_JSON}};
+var currentPath = null;
+var deviceMode = 'mobile';
+var panelState = {sidebar: true, doc: true};
+var PANEL_IDS = {sidebar: 'sidebar', doc: 'docPanel'};
+
+var SIDEBAR_MIN = 100;
+var SIDEBAR_MAX = 600;
+var DOC_MIN = 100;
+var DOC_MAX = 900;
+
+function init(){
+  buildTree();
+  setupDividers();
+  updateToolbarState();
+  var hash = location.hash.replace('#','');
+  if(hash && PAGES.find(function(p){return p.path===hash})){
+    navigateTo(hash);
+  } else {
+    navigateTo(PAGES[0].path);
+  }
+}
+
+function setupDividers(){
+  var divLeft = document.getElementById('divLeft');
+  var divRight = document.getElementById('divRight');
+  var overlay = document.getElementById('dragOverlay');
+
+  function startDrag(e, side){
+    if(!panelState[side]) return;
+    var startX = e.clientX || (e.touches && e.touches[0].clientX);
+    var el = side === 'sidebar' ? document.getElementById('sidebar') : document.getElementById('docPanel');
+    var startSize = el.offsetWidth;
+    dragState = {side: side, startX: startX, startSize: startSize, moved: false, divider: side === 'sidebar' ? divLeft : divRight};
+  }
+
+  divLeft.addEventListener('mousedown', function(e){startDrag(e,'sidebar')});
+  divRight.addEventListener('mousedown', function(e){startDrag(e,'doc')});
+  divLeft.addEventListener('touchstart', function(e){startDrag(e,'sidebar')}, {passive:false});
+  divRight.addEventListener('touchstart', function(e){startDrag(e,'doc')}, {passive:false});
+
+  function onMove(e){
+    if(!dragState) return;
+    var clientX = e.clientX || (e.touches && e.touches[0].clientX);
+    var dx = clientX - dragState.startX;
+    if(!dragState.moved){
+      if(Math.abs(dx) < 3) return;
+      e.preventDefault();
+      dragState.moved = true;
+      dragState.divider.classList.add('dragging');
+      overlay.classList.add('active');
+    } else {
+      e.preventDefault();
+    }
+    if(dragState.side === 'sidebar'){
+      var newW = Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, dragState.startSize + dx));
+      document.getElementById('sidebar').style.width = newW + 'px';
+    } else {
+      var newW = Math.max(DOC_MIN, Math.min(DOC_MAX, dragState.startSize - dx));
+      var dp = document.getElementById('docPanel');
+      dp.style.width = newW + 'px';
+    }
+  }
+
+  function onUp(){
+    if(!dragState) return;
+    if(dragState.moved){
+      dragState.divider.classList.remove('dragging');
+      overlay.classList.remove('active');
+    }
+    dragState = null;
+  }
+
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onUp);
+}
+
+function togglePanel(panel){
+  var el = document.getElementById(PANEL_IDS[panel]);
+  var state = !panelState[panel];
+  panelState[panel] = state;
+  var div = panel === 'sidebar' ? document.getElementById('divLeft') : document.getElementById('divRight');
+  if(state){
+    el.classList.remove('collapsed');
+    div.classList.remove('hidden-div');
+    el.style.width = '';
+  } else {
+    el.classList.add('collapsed');
+    div.classList.add('hidden-div');
+  }
+  updateToolbarState();
+}
+
+function updateToolbarState(){
+  var tbSidebar = document.getElementById('tbSidebar');
+  var tbDoc = document.getElementById('tbDoc');
+  if(panelState.sidebar) tbSidebar.classList.remove('active'); else tbSidebar.classList.add('active');
+  if(panelState.doc) tbDoc.classList.remove('active'); else tbDoc.classList.add('active');
+}
+
+function buildTree(){
+  var tree = document.getElementById('sidebarTree');
+  if(PAGES.length === 0){
+    tree.innerHTML = '<div class="tree-empty">暂无页面</div>';
+    return;
+  }
+  var root = {children:{}, pages:[]};
+  PAGES.forEach(function(p){
+    var parts = p.path.split('/');
+    var node = root;
+    for(var i = 0; i < parts.length - 1; i++){
+      if(!node.children[parts[i]]) node.children[parts[i]] = {children:{}, pages:[]};
+      node = node.children[parts[i]];
+    }
+    node.pages.push(p);
+  });
+  var indentPx = 8;
+  function renderFolder(name, node, depth){
+    var h = '';
+    var pad = 14 + depth * indentPx;
+    var childPad = 14 + (depth + 1) * indentPx;
+    var hasChildren = Object.keys(node.children).length > 0;
+    var hasPages = node.pages.length > 0;
+    if(hasChildren || hasPages){
+      h += '<div class="tree-group">';
+      h += '<div class="tree-group-label" style="padding-left:'+pad+'px" onclick="toggleGroup(this)">';
+      h += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>';
+      h += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;opacity:.4"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+      h += name + '</div>';
+      h += '<div class="tree-group-items">';
+    }
+    node.pages.forEach(function(p){
+      h += '<button class="tree-item" style="padding-left:'+childPad+'px" data-path="'+p.path+'" onclick="navigateTo(\''+p.path+'\')">';
+      h += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>';
+      h += '<span class="name">'+p.name+'</span></button>';
+    });
+    var folders = Object.keys(node.children).sort();
+    folders.forEach(function(fname){
+      h += renderFolder(fname, node.children[fname], depth + 1);
+    });
+    if(hasChildren || hasPages){
+      h += '</div></div>';
+    }
+    return h;
+  }
+  var html = '';
+  root.pages.forEach(function(p){
+    html += '<button class="tree-item" data-path="'+p.path+'" onclick="navigateTo(\''+p.path+'\')">';
+    html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>';
+    html += '<span class="name">'+p.name+'</span></button>';
+  });
+  var folders = Object.keys(root.children).sort();
+  folders.forEach(function(fname){
+    html += renderFolder(fname, root.children[fname], 0);
+  });
+  tree.innerHTML = html;
+}
+
+function toggleGroup(label){
+  label.classList.toggle('collapsed');
+  var items = label.nextElementSibling;
+  if(items) items.classList.toggle('collapsed');
+}
+
+function navigateTo(path){
+  currentPath = path;
+  location.hash = path;
+  var page = PAGES.find(function(p){return p.path===path});
+  if(!page) return;
+  document.getElementById('protoFrame').src = 'pages/' + path + '/prototype.html';
+  loadDoc(path);
+  updateTreeActive();
+}
+
+function loadDoc(path){
+  var body = document.getElementById('docBody');
+  var page = PAGES.find(function(p){return p.path===path});
+  if(page && page.has_doc && page.doc_html){
+    body.innerHTML = page.doc_html;
+  } else {
+    body.innerHTML = '<div class="doc-empty">该页面暂无文档</div>';
+  }
+}
+
+function updateTreeActive(){
+  document.querySelectorAll('.tree-item').forEach(function(b){
+    b.classList.toggle('active', b.dataset.path === currentPath);
+  });
+  var activeItem = document.querySelector('.tree-item.active');
+  if(activeItem){
+    var el = activeItem;
+    while(el){
+      if(el.classList && el.classList.contains('tree-group-items')){
+        el.classList.remove('collapsed');
+        var label = el.previousElementSibling;
+        if(label) label.classList.remove('collapsed');
+      }
+      el = el.parentElement;
+    }
+  }
+}
+
+function setDeviceMode(mode){
+  deviceMode = mode;
+  var frame = document.getElementById('phoneFrame');
+  var bm = document.getElementById('btnMobile');
+  var bd = document.getElementById('btnDesktop');
+  if(mode === 'mobile'){
+    frame.className = 'phone-frame mobile';
+    bm.classList.add('active');
+    bd.classList.remove('active');
+  } else {
+    frame.className = 'phone-frame desktop';
+    bd.classList.add('active');
+    bm.classList.remove('active');
+  }
+}
+
+function showCanvas(){
+  var overlay = document.getElementById('canvasOverlay');
+  var content = document.getElementById('canvasContent');
+  var nav = document.getElementById('canvasNav');
+  overlay.classList.remove('hidden');
+  document.getElementById('layout').style.display = 'none';
+  var groups = {};
+  var groupOrder = [];
+  PAGES.forEach(function(p){
+    var g = p.group || '默认';
+    if(!groups[g]){ groups[g] = []; groupOrder.push(g); }
+    groups[g].push(p);
+  });
+  var html = '';
+  var navHtml = '';
+  groupOrder.forEach(function(g, gi){
+    navHtml += '<button class="'+(gi===0?'active':'')+'" onclick="scrollToGroup(this,\''+g+'\')">'+g+'</button>';
+    html += '<div class="canvas-group" id="group-'+g+'"><h3>'+g+'</h3><div class="canvas-grid">';
+    groups[g].forEach(function(p){
+      html += '<div class="canvas-card" onclick="hideCanvas();navigateTo(\''+p.path+'\')">';
+      html += '<div class="thumb"><iframe src="pages/'+p.path+'/prototype.html" loading="lazy" sandbox="allow-scripts allow-forms"></iframe></div>';
+      html += '<div class="name">'+p.name+'</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  });
+  content.innerHTML = html;
+  nav.innerHTML = navHtml;
+}
+
+function hideCanvas(){
+  document.getElementById('canvasOverlay').classList.add('hidden');
+  document.getElementById('layout').style.display = '';
+}
+
+function scrollToGroup(btn, g){
+  document.getElementById('group-'+g).scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.canvas-nav button').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+}
+
+window.addEventListener('hashchange', function(){
+  var hash = location.hash.replace('#','');
+  if(hash && hash !== currentPath) navigateTo(hash);
+});
+
+window.addEventListener('message', function(e){
+  if(e.data && e.data.type === 'proto-nav' && e.data.path) navigateTo(e.data.path);
+});
+
+init();
+</script>
+</body>
+</html>
